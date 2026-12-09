@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teknopark İstanbul Ekip Yemeği — Mekan Rehberi & Anket</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f7f4;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .venue-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .venue-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    .venue-card.selected-primary {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+    }
+    .venue-card.selected-secondary {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+    .toast-enter {
+      animation: toastSlideUp 0.22s ease-out forwards;
+    }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold tracking-wide mb-2.5">
+            <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+            <span>8 Kişilik Ekip Akşam Yemeği</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Teknopark İstanbul Mekan Anketi
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">
+            Araçla 15–20 dk mesafedeki otoparklı/valeli mekanlar ve önceki adaylar. En fazla <strong class="text-white font-semibold">2 tercih</strong> seçip oyunu WhatsApp grubunda paylaşabilirsin.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openAddVenueBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white transition">
+            <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i>
+            <span>Mekan Ekle</span>
+          </button>
+          <button id="sharePollLinkHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Paylaş</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 mt-6 border-t border-slate-800 pt-4">
+        <button id="tabVenuesBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>Mekanlar & Oy Ver</span>
+          <span id="venueCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-950/15 font-bold">9</span>
+        </button>
+        <button id="tabResultsBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Canlı Sonuçlar</span>
+          <span id="voteCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-700 text-slate-200 font-bold">0/8</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <section id="venuesSection">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Mekan, semt veya yemek ara (ör. Dragos, balık, kebap, mantı)..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 bg-slate-50/70"
+            />
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 font-medium border border-amber-200/70">
+              1. Tercih = 2 Puan
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 font-medium border border-sky-200/70">
+              2. Tercih = 1 Puan
+            </span>
+          </div>
+        </div>
+
+        <div id="filterChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pt-3 border-t border-slate-100"></div>
+      </div>
+
+      <div id="emptySearchState" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+        <i data-lucide="search-x" class="w-10 h-10 text
