@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ekip Yemeği — Mekan Rehberi & Anket</title>
+  <title>Teknopark İstanbul Ekip Yemeği — Mekan Rehberi & Anket</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -53,10 +54,10 @@
         <div>
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold tracking-wide mb-2.5">
             <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
-            <span>Ekip Akşam Yemeği</span>
+            <span>8 Kişilik Ekip Akşam Yemeği</span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Mekan Anketi
+            Teknopark İstanbul Mekan Anketi
           </h1>
           <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">
             Araçla 15–20 dk mesafedeki otoparklı/valeli mekanlar ve önceki adaylar. İster <strong class="text-white font-semibold">tek bir mekan</strong>, ister <strong class="text-white font-semibold">tüm mekanları öncelik sırasına göre</strong> seçip oy verebilir, istediğin zaman geri gelip tercihlerini değiştirebilirsin.
@@ -74,17 +75,29 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 mt-6 border-t border-slate-800 pt-4">
-        <button id="tabVenuesBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition">
-          <i data-lucide="map-pin" class="w-4 h-4"></i>
-          <span>Mekanlar & Oy Ver</span>
-          <span id="venueCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-950/15 font-bold">9</span>
-        </button>
-        <button id="tabResultsBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span>Canlı Sonuçlar</span>
-          <span id="voteCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-700 text-slate-200 font-bold">0/8</span>
-        </button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-6 border-t border-slate-800 pt-4">
+        <div class="flex items-center gap-2">
+          <button id="tabVenuesBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span>Mekanlar & Oy Ver</span>
+            <span id="venueCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-950/15 font-bold">9</span>
+          </button>
+          <button id="tabResultsBtn" type="button" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Canlı Sonuçlar</span>
+            <span id="voteCountBadge" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-700 text-slate-200 font-bold">0/8</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-medium text-slate-300">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncStatusText">Bağlanıyor...</span>
+          </div>
+          <button id="refreshLiveBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Canlı oyları yenile">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Yenile</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -374,7 +387,7 @@
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
       <h3 class="text-base font-bold text-slate-900">Tüm oyları sıfırlamak istiyor musun?</h3>
-      <p class="text-sm text-slate-600 mt-1.5">Bu işlem sayfadaki kayıtlı oyları temizler. Mekan listesi korunur.</p>
+      <p class="text-sm text-slate-600 mt-1.5">Bu işlem ortak veritabanındaki tüm ekip oylarını temizler. Mekan listesi korunur.</p>
       <div class="flex items-center justify-end gap-2 mt-5">
         <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Vazgeç</button>
         <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Evet, Sıfırla</button>
@@ -563,6 +576,8 @@
     ];
 
     const STORAGE_KEY = 'teknopark_ekip_yemegi_v3';
+    const FIREBASE_DB_URL = 'https://ekip-yemegi-default-rtdb.europe-west1.firebasedatabase.app';
+    const POLL_PATH = 'ekip_yemegi_poll_v1';
 
     let state = {
       activeTab: 'venues',
@@ -572,11 +587,15 @@
       editingVoteId: null,
       myVoteId: null,
       customVenues: [],
-      votes: []
+      votes: [],
+      syncStatus: 'connecting'
     };
 
     let resultsChartInstance = null;
     let toastTimeout = null;
+    let syncIntervalId = null;
+    let lastCloudSignature = '';
+    let isSyncing = false;
 
     function getAllVenues() {
       return [...DEFAULT_VENUES, ...state.customVenues];
@@ -672,6 +691,164 @@
           if (Array.isArray(parsed.customVenues)) state.customVenues = parsed.customVenues;
         }
       } catch (e) {}
+    }
+
+    function setSyncStatus(status, label) {
+      state.syncStatus = status;
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      if (!dot || !text) return;
+      if (status === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'Canlı Bağlı';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = label || 'Güncelleniyor...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = label || 'Bağlantı Hatası';
+      }
+    }
+
+    function normalizeVotesFromCloud(votesObj) {
+      if (!votesObj || typeof votesObj !== 'object') return [];
+      const arr = Array.isArray(votesObj) ? votesObj.filter(Boolean) : Object.values(votesObj).filter(Boolean);
+      return arr
+        .map((v) => ({
+          id: v.id || '',
+          name: v.name || 'İsimsiz',
+          note: v.note || '',
+          choices: Array.isArray(v.choices) ? v.choices : [],
+          time: v.time || '',
+          updated: Boolean(v.updated),
+          updatedAt: Number(v.updatedAt) || 0
+        }))
+        .filter((v) => v.id)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    function normalizeVenuesFromCloud(venuesObj) {
+      if (!venuesObj || typeof venuesObj !== 'object') return [];
+      const arr = Array.isArray(venuesObj) ? venuesObj.filter(Boolean) : Object.values(venuesObj).filter(Boolean);
+      return arr.filter((v) => v && v.id && v.name);
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      if (showFeedback || state.syncStatus === 'connecting') {
+        setSyncStatus('syncing', 'Güncelleniyor...');
+      }
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${POLL_PATH}.json`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cloudVotes = data && data.votes ? normalizeVotesFromCloud(data.votes) : [];
+        const cloudVenues = data && data.customVenues ? normalizeVenuesFromCloud(data.customVenues) : [];
+        const signature = JSON.stringify({ votes: cloudVotes, customVenues: cloudVenues });
+
+        setSyncStatus('live', 'Canlı Bağlı');
+
+        if (signature !== lastCloudSignature) {
+          lastCloudSignature = signature;
+          state.votes = cloudVotes;
+          state.customVenues = cloudVenues;
+          saveState();
+          renderBanners();
+          renderVenues();
+          renderResults();
+          renderStickyBar();
+        }
+        if (showFeedback) {
+          showToast('Canlı oylar güncellendi.');
+        }
+      } catch (err) {
+        setSyncStatus('error', 'Çevrimdışı / Hata');
+        if (showFeedback) {
+          showToast('Canlı veritabanına bağlanılamadı.');
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function saveVoteToCloud(vote) {
+      try {
+        const res = await fetch(
+          `${FIREBASE_DB_URL}/${POLL_PATH}/votes/${encodeURIComponent(vote.id)}.json`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(vote)
+          }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('live', 'Canlı Bağlı');
+        return true;
+      } catch (err) {
+        setSyncStatus('error', 'Kayıt Hatası');
+        return false;
+      }
+    }
+
+    async function deleteVoteFromCloud(voteId) {
+      try {
+        const res = await fetch(
+          `${FIREBASE_DB_URL}/${POLL_PATH}/votes/${encodeURIComponent(voteId)}.json`,
+          { method: 'DELETE' }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('live', 'Canlı Bağlı');
+        return true;
+      } catch (err) {
+        setSyncStatus('error', 'Silme Hatası');
+        return false;
+      }
+    }
+
+    async function saveCustomVenueToCloud(venue) {
+      try {
+        const res = await fetch(
+          `${FIREBASE_DB_URL}/${POLL_PATH}/customVenues/${encodeURIComponent(venue.id)}.json`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(venue)
+          }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('live', 'Canlı Bağlı');
+        return true;
+      } catch (err) {
+        setSyncStatus('error', 'Kayıt Hatası');
+        return false;
+      }
+    }
+
+    async function resetVotesInCloud() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${POLL_PATH}/votes.json`, {
+          method: 'DELETE'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('live', 'Canlı Bağlı');
+        return true;
+      } catch (err) {
+        setSyncStatus('error', 'Sıfırlama Hatası');
+        return false;
+      }
+    }
+
+    function startLivePolling() {
+      if (syncIntervalId) clearInterval(syncIntervalId);
+      syncIntervalId = setInterval(() => {
+        if (!document.hidden) {
+          syncFromCloud(false);
+        }
+      }, 6000);
     }
 
     function computeScores() {
@@ -1178,7 +1355,7 @@
       if (state.votes.length === 0) {
         votersList.innerHTML = `
           <div class="py-8 text-center text-sm text-slate-400">
-            Henüz oy eklenmedi. Ekip arkadaşlarından WhatsApp'tan gelen oyları da "Yeni Oy Ekle" ile buraya işleyebilirsin.
+            Henüz oy eklenmedi. İlk oyu verdiğinde tüm ekibin telefonunda canlı olarak görünür.
           </div>
         `;
       } else {
@@ -1242,7 +1419,7 @@
         });
 
         votersList.querySelectorAll('.delete-vote-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const id = btn.dataset.deleteVote;
             state.votes = state.votes.filter((v) => v.id !== id);
             if (state.myVoteId === id) state.myVoteId = null;
@@ -1251,7 +1428,9 @@
             renderBanners();
             renderResults();
             renderVenues();
-            showToast('Oy silindi.');
+            const ok = await deleteVoteFromCloud(id);
+            lastCloudSignature = JSON.stringify({ votes: state.votes, customVenues: state.customVenues });
+            showToast(ok ? 'Oy canlı listeden silindi.' : 'Oy yerelden silindi, sunucu hatası oluştu.');
           });
         });
       }
@@ -1277,6 +1456,7 @@
         tabResultsBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition';
         tabVenuesBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition';
         renderResults();
+        syncFromCloud(false);
       }
       renderStickyBar();
     }
@@ -1364,7 +1544,7 @@
       return lines.join('\n');
     }
 
-    function recordCurrentVote() {
+    async function recordCurrentVote() {
       const nameInput = document.getElementById('voterNameInput');
       const noteInput = document.getElementById('voterNoteInput');
       const name = nameInput.value.trim();
@@ -1399,6 +1579,7 @@
         targetVote.choices = [...state.selectedIds];
         targetVote.time = timeStr;
         targetVote.updated = true;
+        targetVote.updatedAt = Date.now();
         savedVote = targetVote;
       } else {
         savedVote = {
@@ -1407,7 +1588,8 @@
           note,
           choices: [...state.selectedIds],
           time: timeStr,
-          updated: false
+          updated: false,
+          updatedAt: Date.now()
         };
         state.votes.unshift(savedVote);
       }
@@ -1424,21 +1606,14 @@
       renderVenues();
       renderResults();
       renderStickyBar();
-      return savedVote;
+
+      const synced = await saveVoteToCloud(savedVote);
+      lastCloudSignature = JSON.stringify({ votes: state.votes, customVenues: state.customVenues });
+      return { vote: savedVote, synced };
     }
 
     function generateShareableStateUrl() {
-      try {
-        const payload = JSON.stringify({
-          votes: state.votes,
-          customVenues: state.customVenues
-        });
-        const encoded = btoa(unescape(encodeURIComponent(payload)));
-        const base = window.location.href.split('#')[0];
-        return `${base}#data=${encoded}`;
-      } catch (e) {
-        return window.location.href;
-      }
+      return window.location.href.split('#')[0];
     }
 
     document.getElementById('tabVenuesBtn').addEventListener('click', () => switchTab('venues'));
@@ -1479,17 +1654,21 @@
     document.getElementById('openVoteModalBtn').addEventListener('click', openVoteModal);
     document.getElementById('closeVoteModalBtn').addEventListener('click', closeVoteModal);
 
-    document.getElementById('voteForm').addEventListener('submit', (e) => {
+    document.getElementById('voteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const wasEdit = Boolean(state.editingVoteId);
-      const vote = recordCurrentVote();
-      if (vote) {
-        showToast(wasEdit ? `${vote.name}, tercihlerin güncellendi!` : `${vote.name}, oyun kaydedildi!`);
+      const result = await recordCurrentVote();
+      if (result && result.vote) {
+        if (result.synced) {
+          showToast(wasEdit ? `${result.vote.name}, tercihlerin canlı güncellendi!` : `${result.vote.name}, oyun canlı kaydedildi!`);
+        } else {
+          showToast('Bağlantı hatası: oy sadece bu cihaza kaydedildi.');
+        }
         switchTab('results');
       }
     });
 
-    document.getElementById('submitAndWhatsappBtn').addEventListener('click', () => {
+    document.getElementById('submitAndWhatsappBtn').addEventListener('click', async () => {
       const name = document.getElementById('voterNameInput').value.trim();
       const note = document.getElementById('voterNoteInput').value.trim();
       if (!name) {
@@ -1499,11 +1678,15 @@
       }
       const isUpdate = Boolean(state.editingVoteId) || state.votes.some((v) => v.name.toLowerCase() === name.toLowerCase());
       const msg = buildVoteMessage(name, note, state.selectedIds, isUpdate);
-      const vote = recordCurrentVote();
-      if (vote) {
+      const result = await recordCurrentVote();
+      if (result && result.vote) {
         const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showToast(isUpdate ? 'Tercihlerin güncellendi, WhatsApp açılıyor...' : 'Oyun kaydedildi, WhatsApp açılıyor...');
+        showToast(
+          result.synced
+            ? (isUpdate ? 'Tercihlerin canlı güncellendi, WhatsApp açılıyor...' : 'Oyun canlı kaydedildi, WhatsApp açılıyor...')
+            : 'Bağlantı hatası: oy yerelde kaldı, WhatsApp açılıyor...'
+        );
         switchTab('results');
       }
     });
@@ -1550,7 +1733,7 @@
       addVenueModal.classList.remove('flex');
     });
 
-    document.getElementById('addVenueForm').addEventListener('submit', (e) => {
+    document.getElementById('addVenueForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('newVenueName').value.trim();
       const district = document.getElementById('newVenueDistrict').value.trim();
@@ -1562,7 +1745,7 @@
 
       if (!name || !district) return;
 
-      state.customVenues.push({
+      const newVenue = {
         id: `custom-${Date.now()}`,
         name,
         district,
@@ -1579,8 +1762,9 @@
         note: 'Ekip tarafından eklendi',
         mapUrl,
         isPreviousCandidate: false
-      });
+      };
 
+      state.customVenues.push(newVenue);
       saveState();
       e.target.reset();
       addVenueModal.classList.add('hidden');
@@ -1589,7 +1773,10 @@
       renderFilters();
       renderVenues();
       renderResults();
-      showToast(`${name} listeye eklendi!`);
+
+      const ok = await saveCustomVenueToCloud(newVenue);
+      lastCloudSignature = JSON.stringify({ votes: state.votes, customVenues: state.customVenues });
+      showToast(ok ? `${name} tüm ekip için listeye eklendi!` : `${name} sadece bu cihaza eklendi (bağlantı hatası).`);
     });
 
     const resetModal = document.getElementById('resetModal');
@@ -1605,7 +1792,7 @@
       resetModal.classList.add('hidden');
       resetModal.classList.remove('flex');
     });
-    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    document.getElementById('confirmResetBtn').addEventListener('click', async () => {
       state.votes = [];
       state.myVoteId = null;
       state.editingVoteId = null;
@@ -1615,7 +1802,9 @@
       renderBanners();
       renderResults();
       renderVenues();
-      showToast('Tüm oylar sıfırlandı.');
+      const ok = await resetVotesInCloud();
+      lastCloudSignature = JSON.stringify({ votes: state.votes, customVenues: state.customVenues });
+      showToast(ok ? 'Tüm oylar canlı veritabanından sıfırlandı.' : 'Oylar yerelden silindi, sunucu hatası oluştu.');
     });
 
     [document.getElementById('voteModal'), addVenueModal, resetModal].forEach((modalEl) => {
@@ -1627,6 +1816,10 @@
       });
     });
 
+    document.getElementById('refreshLiveBtn').addEventListener('click', () => {
+      syncFromCloud(true);
+    });
+
     loadState();
     renderBanners();
     renderFilters();
@@ -1634,6 +1827,9 @@
     renderResults();
     renderStickyBar();
     lucide.createIcons();
+    syncFromCloud(false);
+    startLivePolling();
   </script>
 </body>
 </html>
+```
