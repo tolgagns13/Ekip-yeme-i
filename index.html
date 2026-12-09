@@ -29,11 +29,11 @@
       transform: translateY(-2px);
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
-    .venue-card.selected-primary {
+    .venue-card.selected-rank-1 {
       border-color: #d97706;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
     }
-    .venue-card.selected-secondary {
+    .venue-card.selected-rank-other {
       border-color: #0284c7;
       box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
     }
@@ -46,7 +46,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-28">
+<body class="min-h-screen pb-32">
   <header class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -59,7 +59,7 @@
             Teknopark İstanbul Mekan Anketi
           </h1>
           <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">
-            Araçla 15–20 dk mesafedeki otoparklı/valeli mekanlar ve önceki adaylar. En fazla <strong class="text-white font-semibold">2 tercih</strong> seçip oyunu WhatsApp grubunda paylaşabilirsin.
+            Araçla 15–20 dk mesafedeki otoparklı/valeli mekanlar ve önceki adaylar. İster <strong class="text-white font-semibold">tek bir mekan</strong>, ister <strong class="text-white font-semibold">tüm mekanları öncelik sırasına göre</strong> seçip oy verebilir, istediğin zaman geri gelip tercihlerini değiştirebilirsin.
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -90,6 +90,37 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <div id="myVoteBanner" class="hidden mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
+          <i data-lucide="user-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-amber-950" id="myVoteBannerTitle">Önceki oylarınız kayıtlı</div>
+          <div class="text-xs text-amber-800 mt-0.5" id="myVoteBannerSub">Tercihlerinizi istediğiniz zaman düzenleyip tekrar paylaşabilirsiniz.</div>
+        </div>
+      </div>
+      <button id="editMyVoteBannerBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shrink-0">
+        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        <span>Tercihlerimi Düzenle</span>
+      </button>
+    </div>
+
+    <div id="editingModeBanner" class="hidden mb-5 bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-800 flex items-center justify-center shrink-0">
+          <i data-lucide="edit-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-sky-950" id="editingModeTitle">Düzenleme Modu</div>
+          <div class="text-xs text-sky-800 mt-0.5">Seçimlerinizi ekleyip çıkarabilir, öncelik sırasını değiştirebilir ve güncel halini kaydedebilirsiniz.</div>
+        </div>
+      </div>
+      <button id="cancelEditingBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-900 text-xs font-semibold transition shrink-0">
+        <span>Düzenlemeyi İptal Et</span>
+      </button>
+    </div>
+
     <section id="venuesSection">
       <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm mb-6">
         <div class="flex flex-col md:flex-row md:items-center gap-3">
@@ -102,12 +133,12 @@
               class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 bg-slate-50/70"
             />
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
-            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 font-medium border border-amber-200/70">
-              1. Tercih = 2 Puan
+          <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 shrink-0">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200/70">
+              1 – 9+ serbest seçim
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 font-medium border border-sky-200/70">
-              2. Tercih = 1 Puan
+            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium">
+              Öncelik sırasına göre puan
             </span>
           </div>
         </div>
@@ -173,7 +204,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Mekan Puan Dağılımı</h2>
-            <p class="text-xs text-slate-500">1. tercihler 2 puan, 2. tercihler 1 puan olarak hesaplanır.</p>
+            <p class="text-xs text-slate-500">Seçim sırasına göre 1. tercih en yüksek puanı alır (9→1 puan). İster tek mekan ister tüm mekanlar sıralanabilir.</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="copySummaryTextBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
@@ -196,8 +227,11 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base font-bold text-slate-900">Ekip Oyları</h2>
-          <button id="goToVoteFromResultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Ekip Oyları</h2>
+            <p class="text-xs text-slate-500">İstediğin kişinin yanındaki "Düzenle" butonuyla tercihlerini sonradan değiştirebilirsin.</p>
+          </div>
+          <button id="goToVoteFromResultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shrink-0">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Yeni Oy Ekle</span>
           </button>
@@ -210,9 +244,9 @@
   <div id="stickyVoteBar" class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 text-white px-4 py-3.5 shadow-2xl hidden">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0 text-sm" id="selectedCountCircle">1</div>
+        <div class="px-2.5 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0 text-sm" id="selectedCountCircle">1</div>
         <div class="min-w-0">
-          <div class="text-xs text-slate-400 font-medium">Seçtiğin Mekanlar (Maks. 2)</div>
+          <div id="selectedBarLabel" class="text-xs text-slate-400 font-medium">Öncelik sırasına göre seçilenler</div>
           <div id="selectedNamesPreview" class="text-sm font-semibold text-white truncate"></div>
         </div>
       </div>
@@ -222,7 +256,7 @@
         </button>
         <button id="openVoteModalBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">
           <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          <span>Oyunu Gönder & Paylaş</span>
+          <span id="openVoteModalBtnText">Oyunu Gönder & Paylaş</span>
         </button>
       </div>
     </div>
@@ -230,14 +264,15 @@
 
   <div id="voteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Oyunu Kaydet & WhatsApp'ta Paylaş</h3>
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="voteModalHeading" class="text-lg font-bold text-slate-900">Oyunu Kaydet & WhatsApp'ta Paylaş</h3>
         <button id="closeVoteModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <p class="text-xs text-slate-500 mb-3">Ok tuşlarıyla öncelik sıranı değiştirebilir veya çarpıdan çıkarabilirsin.</p>
 
-      <div id="modalSelectedSummary" class="space-y-2 mb-4"></div>
+      <div id="modalSelectedSummary" class="space-y-1.5 mb-4 max-h-56 overflow-y-auto pr-1"></div>
 
       <form id="voteForm" class="space-y-4">
         <div>
@@ -249,6 +284,7 @@
             placeholder="Örn. Mert Yılmaz"
             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
           />
+          <p class="text-[11px] text-slate-400 mt-1">Aynı isimle tekrar oy verirsen önceki tercihlerin güncellenir.</p>
         </div>
         <div>
           <label for="voterNoteInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Not / Gün Tercihi (Opsiyonel)</label>
@@ -263,12 +299,12 @@
         <div class="pt-2 space-y-2.5">
           <button id="submitAndWhatsappBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>Kaydet ve WhatsApp Grubuna Gönder</span>
+            <span id="submitWhatsappBtnText">Kaydet ve WhatsApp Grubuna Gönder</span>
           </button>
           <div class="grid grid-cols-2 gap-2">
             <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
               <i data-lucide="save" class="w-3.5 h-3.5"></i>
-              <span>Sadece Kaydet</span>
+              <span id="submitOnlyBtnText">Sadece Kaydet</span>
             </button>
             <button id="copyVoteMessageBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -349,6 +385,8 @@
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 whitespace-nowrap"></div>
 
   <script>
+    const MIN_SELECTIONS = 1;
+
     const DEFAULT_VENUES = [
       {
         id: 'dragos-balik',
@@ -524,13 +562,15 @@
       { id: 'previous', label: 'Önceki Adaylar' }
     ];
 
-    const STORAGE_KEY = 'teknopark_ekip_yemegi_v1';
+    const STORAGE_KEY = 'teknopark_ekip_yemegi_v3';
 
     let state = {
       activeTab: 'venues',
       activeFilter: 'all',
       searchQuery: '',
       selectedIds: [],
+      editingVoteId: null,
+      myVoteId: null,
       customVenues: [],
       votes: []
     };
@@ -544,6 +584,10 @@
 
     function getVenueById(id) {
       return getAllVenues().find((v) => v.id === id);
+    }
+
+    function getPointsForRank(index) {
+      return Math.max(1, getAllVenues().length - index);
     }
 
     function escapeHtml(str) {
@@ -601,7 +645,8 @@
           STORAGE_KEY,
           JSON.stringify({
             customVenues: state.customVenues,
-            votes: state.votes
+            votes: state.votes,
+            myVoteId: state.myVoteId
           })
         );
       } catch (e) {}
@@ -609,20 +654,20 @@
 
     function loadState() {
       try {
-        if (window.location.hash && window.location.hash.startsWith('#data=')) {
-          const encoded = window.location.hash.slice(6);
-          const jsonStr = decodeURIComponent(escape(atob(encoded)));
-          const parsed = JSON.parse(jsonStr);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
           if (Array.isArray(parsed.customVenues)) state.customVenues = parsed.customVenues;
-          return;
+          if (parsed.myVoteId) state.myVoteId = parsed.myVoteId;
         }
       } catch (e) {}
 
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        if (window.location.hash && window.location.hash.startsWith('#data=')) {
+          const encoded = window.location.hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const parsed = JSON.parse(jsonStr);
           if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
           if (Array.isArray(parsed.customVenues)) state.customVenues = parsed.customVenues;
         }
@@ -631,34 +676,33 @@
 
     function computeScores() {
       const scoreMap = {};
+      const pickCountMap = {};
       const firstChoiceMap = {};
-      const secondChoiceMap = {};
 
       getAllVenues().forEach((v) => {
         scoreMap[v.id] = 0;
+        pickCountMap[v.id] = 0;
         firstChoiceMap[v.id] = 0;
-        secondChoiceMap[v.id] = 0;
       });
 
       state.votes.forEach((vote) => {
-        if (vote.choices[0] && scoreMap[vote.choices[0]] !== undefined) {
-          scoreMap[vote.choices[0]] += 2;
-          firstChoiceMap[vote.choices[0]] += 1;
-        }
-        if (vote.choices[1] && scoreMap[vote.choices[1]] !== undefined) {
-          scoreMap[vote.choices[1]] += 1;
-          secondChoiceMap[vote.choices[1]] += 1;
-        }
+        (vote.choices || []).forEach((venueId, idx) => {
+          if (scoreMap[venueId] !== undefined) {
+            scoreMap[venueId] += getPointsForRank(idx);
+            pickCountMap[venueId] += 1;
+            if (idx === 0) firstChoiceMap[venueId] += 1;
+          }
+        });
       });
 
       return getAllVenues()
         .map((v) => ({
           venue: v,
           points: scoreMap[v.id] || 0,
-          firstCount: firstChoiceMap[v.id] || 0,
-          secondCount: secondChoiceMap[v.id] || 0
+          pickCount: pickCountMap[v.id] || 0,
+          firstCount: firstChoiceMap[v.id] || 0
         }))
-        .sort((a, b) => b.points - a.points || b.firstCount - a.firstCount);
+        .sort((a, b) => b.points - a.points || b.pickCount - a.pickCount || b.firstCount - a.firstCount);
     }
 
     function getFilteredVenues() {
@@ -686,14 +730,83 @@
       if (idx !== -1) {
         state.selectedIds.splice(idx, 1);
       } else {
-        if (state.selectedIds.length >= 2) {
-          showToast('En fazla 2 mekan seçebilirsin. Önce bir seçimi kaldır.');
-          return;
-        }
         state.selectedIds.push(id);
       }
       renderVenues();
       renderStickyBar();
+    }
+
+    function moveSelectedRank(index, delta) {
+      const targetIndex = index + delta;
+      if (targetIndex < 0 || targetIndex >= state.selectedIds.length) return;
+      const item = state.selectedIds[index];
+      state.selectedIds[index] = state.selectedIds[targetIndex];
+      state.selectedIds[targetIndex] = item;
+      renderModalSelectedSummary();
+      renderVenues();
+      renderStickyBar();
+    }
+
+    function removeSelectedInModal(index) {
+      state.selectedIds.splice(index, 1);
+      renderVenues();
+      renderStickyBar();
+      if (state.selectedIds.length === 0) {
+        closeVoteModal();
+        showToast('Tüm seçimler kaldırıldı.');
+      } else {
+        renderModalSelectedSummary();
+      }
+    }
+
+    function startEditingVote(voteId) {
+      const vote = state.votes.find((v) => v.id === voteId);
+      if (!vote) return;
+      state.editingVoteId = vote.id;
+      state.selectedIds = [...(vote.choices || [])];
+      document.getElementById('voterNameInput').value = vote.name || '';
+      document.getElementById('voterNoteInput').value = vote.note || '';
+      switchTab('venues');
+      renderBanners();
+      renderVenues();
+      renderStickyBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`${vote.name} için tercihler düzenleniyor.`);
+    }
+
+    function cancelEditingMode() {
+      state.editingVoteId = null;
+      state.selectedIds = [];
+      document.getElementById('voterNameInput').value = '';
+      document.getElementById('voterNoteInput').value = '';
+      renderBanners();
+      renderVenues();
+      renderStickyBar();
+    }
+
+    function renderBanners() {
+      const myBanner = document.getElementById('myVoteBanner');
+      const editBanner = document.getElementById('editingModeBanner');
+
+      if (state.editingVoteId) {
+        const editingVote = state.votes.find((v) => v.id === state.editingVoteId);
+        myBanner.classList.add('hidden');
+        editBanner.classList.remove('hidden');
+        document.getElementById('editingModeTitle').textContent = editingVote
+          ? `Düzenleme Modu: ${editingVote.name}`
+          : 'Düzenleme Modu';
+      } else {
+        editBanner.classList.add('hidden');
+        const myVote = state.myVoteId ? state.votes.find((v) => v.id === state.myVoteId) : null;
+        if (myVote) {
+          myBanner.classList.remove('hidden');
+          document.getElementById('myVoteBannerTitle').textContent = `${myVote.name}, ${myVote.choices.length} mekanlık oyun kayıtlı`;
+          document.getElementById('myVoteBannerSub').textContent = 'İstediğin zaman tercihlerini değiştirip güncel halini paylaşabilirsin.';
+        } else {
+          myBanner.classList.add('hidden');
+        }
+      }
+      lucide.createIcons();
     }
 
     function renderFilters() {
@@ -747,12 +860,14 @@
       grid.innerHTML = venues
         .map((v) => {
           const selIdx = state.selectedIds.indexOf(v.id);
+          const isSelected = selIdx !== -1;
           const isPrimary = selIdx === 0;
-          const isSecondary = selIdx === 1;
+          const rankNum = selIdx + 1;
+          const rankPts = isSelected ? getPointsForRank(selIdx) : 0;
           const cardStateClass = isPrimary
-            ? 'selected-primary'
-            : isSecondary
-            ? 'selected-secondary'
+            ? 'selected-rank-1'
+            : isSelected
+            ? 'selected-rank-other'
             : 'border-slate-200/90';
 
           const points = pointsById[v.id] || 0;
@@ -858,13 +973,13 @@
                   class="select-venue-btn flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                     isPrimary
                       ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                      : isSecondary
+                      : isSelected
                       ? 'bg-sky-600 hover:bg-sky-500 text-white'
                       : 'bg-slate-900 hover:bg-slate-800 text-white'
                   }"
                 >
-                  <i data-lucide="${isPrimary || isSecondary ? 'check' : 'vote'}" class="w-3.5 h-3.5"></i>
-                  <span>${isPrimary ? '1. Tercih (2 Puan)' : isSecondary ? '2. Tercih (1 Puan)' : 'Oy Ver / Seç'}</span>
+                  <i data-lucide="${isSelected ? 'check' : 'vote'}" class="w-3.5 h-3.5"></i>
+                  <span>${isSelected ? `${rankNum}. Tercih (${rankPts} Puan)` : 'Oy Ver / Seç'}</span>
                 </button>
               </div>
             </article>
@@ -883,12 +998,18 @@
 
     function renderStickyBar() {
       const bar = document.getElementById('stickyVoteBar');
-      if (state.selectedIds.length === 0 || state.activeTab !== 'venues') {
+      const count = state.selectedIds.length;
+      if (count === 0 || state.activeTab !== 'venues') {
         bar.classList.add('hidden');
         return;
       }
+
       bar.classList.remove('hidden');
-      document.getElementById('selectedCountCircle').textContent = String(state.selectedIds.length);
+      document.getElementById('selectedCountCircle').textContent = String(count);
+      document.getElementById('selectedBarLabel').textContent = state.editingVoteId
+        ? `Güncellemeye hazır (${count} mekan seçili)`
+        : `Öncelik sırasına göre ${count} mekan seçildi`;
+
       const names = state.selectedIds
         .map((id, idx) => {
           const v = getVenueById(id);
@@ -897,6 +1018,74 @@
         .filter(Boolean)
         .join('  •  ');
       document.getElementById('selectedNamesPreview').textContent = names;
+
+      document.getElementById('openVoteModalBtnText').textContent = state.editingVoteId
+        ? 'Değişiklikleri Kaydet'
+        : 'Oyunu Gönder & Paylaş';
+    }
+
+    function renderModalSelectedSummary() {
+      const summary = document.getElementById('modalSelectedSummary');
+      summary.innerHTML = state.selectedIds
+        .map((id, idx) => {
+          const v = getVenueById(id);
+          if (!v) return '';
+          const pts = getPointsForRank(idx);
+          const isFirst = idx === 0;
+          const isLast = idx === state.selectedIds.length - 1;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl ${
+              isFirst ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200'
+            }">
+              <div class="min-w-0 flex-1">
+                <span class="text-[11px] font-bold ${isFirst ? 'text-amber-800' : 'text-sky-800'}">
+                  ${idx + 1}. Tercih (${pts} Puan)
+                </span>
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(v.name)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  data-move-up="${idx}"
+                  ${isFirst ? 'disabled' : ''}
+                  class="move-up-btn p-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition"
+                  title="Yukarı Taşı"
+                >
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  type="button"
+                  data-move-down="${idx}"
+                  ${isLast ? 'disabled' : ''}
+                  class="move-down-btn p-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition"
+                  title="Aşağı Taşı"
+                >
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  type="button"
+                  data-remove-idx="${idx}"
+                  class="remove-rank-btn p-1 rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition"
+                  title="Çıkar"
+                >
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      summary.querySelectorAll('.move-up-btn').forEach((btn) => {
+        btn.addEventListener('click', () => moveSelectedRank(Number(btn.dataset.moveUp), -1));
+      });
+      summary.querySelectorAll('.move-down-btn').forEach((btn) => {
+        btn.addEventListener('click', () => moveSelectedRank(Number(btn.dataset.moveDown), 1));
+      });
+      summary.querySelectorAll('.remove-rank-btn').forEach((btn) => {
+        btn.addEventListener('click', () => removeSelectedInModal(Number(btn.dataset.removeIdx)));
+      });
+      lucide.createIcons();
     }
 
     function renderResults() {
@@ -911,7 +1100,7 @@
       const leader = scores[0];
       if (leader && leader.points > 0) {
         document.getElementById('kpiLeaderName').textContent = leader.venue.name;
-        document.getElementById('kpiLeaderDetail').textContent = `${leader.points} puan (${leader.firstCount} birincilik, ${leader.secondCount} ikincilik)`;
+        document.getElementById('kpiLeaderDetail').textContent = `${leader.points} puan (${leader.pickCount} kişinin listesinde, ${leader.firstCount} birincilik)`;
       } else {
         document.getElementById('kpiLeaderName').textContent = 'Henüz oy yok';
         document.getElementById('kpiLeaderDetail').textContent = 'İlk oyu vermek için mekan seçin';
@@ -951,7 +1140,7 @@
                 data: dataPoints,
                 backgroundColor: bgColors,
                 borderRadius: 8,
-                barThickness: 26
+                barThickness: 24
               }
             ]
           },
@@ -965,7 +1154,7 @@
                 callbacks: {
                   label: (context) => {
                     const item = activeScores[context.dataIndex];
-                    return ` ${item.points} puan (1. tercih: ${item.firstCount}, 2. tercih: ${item.secondCount})`;
+                    return ` ${item.points} puan (${item.pickCount} kişi seçti, 1. tercih: ${item.firstCount})`;
                   }
                 }
               }
@@ -995,26 +1184,26 @@
       } else {
         votersList.innerHTML = state.votes
           .map((vote) => {
-            const c1 = getVenueById(vote.choices[0]);
-            const c2 = vote.choices[1] ? getVenueById(vote.choices[1]) : null;
+            const badges = (vote.choices || [])
+              .map((cid, idx) => {
+                const v = getVenueById(cid);
+                if (!v) return '';
+                const style = idx === 0
+                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                  : 'bg-sky-50 text-sky-900 border-sky-200';
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-semibold ${style}">${idx + 1}. ${escapeHtml(v.name)}</span>`;
+              })
+              .join('');
+
             return `
               <div class="py-3.5 flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="font-bold text-slate-900 text-sm">${escapeHtml(vote.name)}</span>
-                    <span class="text-xs text-slate-400">${escapeHtml(vote.time)}</span>
+                    <span class="text-xs text-slate-400">${escapeHtml(vote.time)}${vote.updated ? ' (güncellendi)' : ''}</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    ${
-                      c1
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">1. ${escapeHtml(c1.name)}</span>`
-                        : ''
-                    }
-                    ${
-                      c2
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-900 border border-sky-200 text-xs font-semibold">2. ${escapeHtml(c2.name)}</span>`
-                        : ''
-                    }
+                    ${badges}
                   </div>
                   ${
                     vote.note
@@ -1022,24 +1211,44 @@
                       : ''
                   }
                 </div>
-                <button
-                  type="button"
-                  data-delete-vote="${escapeHtml(vote.id)}"
-                  class="delete-vote-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
-                  title="Oyu Sil"
-                >
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-edit-vote="${escapeHtml(vote.id)}"
+                    class="edit-vote-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 transition"
+                    title="Tercihleri Düzenle"
+                  >
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>Düzenle</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-vote="${escapeHtml(vote.id)}"
+                    class="delete-vote-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    title="Oyu Sil"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
             `;
           })
           .join('');
 
+        votersList.querySelectorAll('.edit-vote-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            startEditingVote(btn.dataset.editVote);
+          });
+        });
+
         votersList.querySelectorAll('.delete-vote-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.deleteVote;
             state.votes = state.votes.filter((v) => v.id !== id);
+            if (state.myVoteId === id) state.myVoteId = null;
+            if (state.editingVoteId === id) state.editingVoteId = null;
             saveState();
+            renderBanners();
             renderResults();
             renderVenues();
             showToast('Oy silindi.');
@@ -1073,36 +1282,28 @@
     }
 
     function openVoteModal() {
-      if (state.selectedIds.length === 0) {
-        showToast('Önce en az 1 mekan seçmelisin.');
+      if (state.selectedIds.length < MIN_SELECTIONS) {
+        showToast('Oy göndermek için en az 1 mekan seçmelisin.');
         return;
       }
-      const summary = document.getElementById('modalSelectedSummary');
-      summary.innerHTML = state.selectedIds
-        .map((id, idx) => {
-          const v = getVenueById(id);
-          if (!v) return '';
-          return `
-            <div class="flex items-center justify-between p-2.5 rounded-xl ${
-              idx === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-sky-50 border border-sky-200'
-            }">
-              <div class="min-w-0">
-                <span class="text-xs font-bold ${idx === 0 ? 'text-amber-800' : 'text-sky-800'}">
-                  ${idx === 0 ? '1. Tercih (2 Puan)' : '2. Tercih (1 Puan)'}
-                </span>
-                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(v.name)}</div>
-              </div>
-              <span class="text-xs text-slate-500 shrink-0 ml-2">${escapeHtml(v.district)}</span>
-            </div>
-          `;
-        })
-        .join('');
+
+      const isEdit = Boolean(state.editingVoteId);
+      document.getElementById('voteModalHeading').textContent = isEdit
+        ? "Tercihlerini Güncelle & WhatsApp'ta Paylaş"
+        : "Oyunu Kaydet & WhatsApp'ta Paylaş";
+      document.getElementById('submitWhatsappBtnText').textContent = isEdit
+        ? 'Güncelle ve WhatsApp Grubuna Gönder'
+        : 'Kaydet ve WhatsApp Grubuna Gönder';
+      document.getElementById('submitOnlyBtnText').textContent = isEdit
+        ? 'Değişikliği Kaydet'
+        : 'Sadece Kaydet';
+
+      renderModalSelectedSummary();
 
       const modal = document.getElementById('voteModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.getElementById('voterNameInput').focus();
-      lucide.createIcons();
     }
 
     function closeVoteModal() {
@@ -1111,19 +1312,22 @@
       modal.classList.remove('flex');
     }
 
-    function buildVoteMessage(name, note, choices) {
-      const c1 = getVenueById(choices[0]);
-      const c2 = choices[1] ? getVenueById(choices[1]) : null;
+    function buildVoteMessage(name, note, choices, isUpdate) {
       let lines = [
-        `🍽️ *Ekip Akşam Yemeği Oyum*`,
+        isUpdate ? `🔄 *Ekip Akşam Yemeği Güncel Oyum*` : `🍽️ *Ekip Akşam Yemeği Oyum*`,
         `👤 *İsim:* ${name}`,
-        `🥇 *1. Tercih:* ${c1 ? c1.name : ''} (${c1 ? c1.district : ''})`
+        ``
       ];
-      if (c1 && c1.mapUrl) {
-        lines.push(`📍 Konum: ${c1.mapUrl}`);
-      }
-      if (c2) {
-        lines.push(`🥈 *2. Tercih:* ${c2.name} (${c2.district})`);
+      choices.forEach((cid, idx) => {
+        const v = getVenueById(cid);
+        if (v) {
+          const prefix = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+          lines.push(`${prefix} *${v.name}* (${v.district})`);
+        }
+      });
+      const topVenue = getVenueById(choices[0]);
+      if (topVenue && topVenue.mapUrl) {
+        lines.push(`\n📍 1. Tercih Konumu: ${topVenue.mapUrl}`);
       }
       if (note) {
         lines.push(`📝 *Not:* ${note}`);
@@ -1142,7 +1346,7 @@
           lines.push(`${idx + 1}. *${v.name}* (${v.district} · ${v.alcohol ? 'Alkollü' : 'Alkolsüz'})`);
           if (v.mapUrl) lines.push(`   📍 ${v.mapUrl}`);
         });
-        lines.push(`\nTercihinizi (1. ve 2. sıra) gruptan yazabilirsiniz!`);
+        lines.push(`\nİster tek mekan ister öncelik sırasıyla birden fazla mekan seçip gruptan paylaşabilirsiniz!`);
         return lines.join('\n');
       }
 
@@ -1152,7 +1356,7 @@
       ];
       scores.forEach((s, idx) => {
         const medal = idx === 0 ? '🏆' : `${idx + 1}.`;
-        lines.push(`${medal} *${s.venue.name}* — *${s.points} puan* (1. tercih: ${s.firstCount}, 2. tercih: ${s.secondCount})`);
+        lines.push(`${medal} *${s.venue.name}* — *${s.points} puan* (${s.pickCount} kişi seçti)`);
       });
       if (scores[0] && scores[0].venue.mapUrl) {
         lines.push(`\n📍 Önde giden mekan konumu: ${scores[0].venue.mapUrl}`);
@@ -1172,27 +1376,55 @@
         return null;
       }
 
+      if (state.selectedIds.length < MIN_SELECTIONS) {
+        showToast('En az 1 mekan seçmelisin.');
+        return null;
+      }
+
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const vote = {
-        id: `vote-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        name,
-        note,
-        choices: [...state.selectedIds],
-        time: timeStr
-      };
 
-      state.votes.unshift(vote);
+      let targetVote = null;
+      if (state.editingVoteId) {
+        targetVote = state.votes.find((v) => v.id === state.editingVoteId);
+      }
+      if (!targetVote) {
+        targetVote = state.votes.find((v) => v.name.toLowerCase() === name.toLowerCase());
+      }
+
+      let savedVote;
+      if (targetVote) {
+        targetVote.name = name;
+        targetVote.note = note;
+        targetVote.choices = [...state.selectedIds];
+        targetVote.time = timeStr;
+        targetVote.updated = true;
+        savedVote = targetVote;
+      } else {
+        savedVote = {
+          id: `vote-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          note,
+          choices: [...state.selectedIds],
+          time: timeStr,
+          updated: false
+        };
+        state.votes.unshift(savedVote);
+      }
+
+      state.myVoteId = savedVote.id;
+      state.editingVoteId = null;
       saveState();
 
       state.selectedIds = [];
       nameInput.value = '';
       noteInput.value = '';
       closeVoteModal();
+      renderBanners();
       renderVenues();
       renderResults();
       renderStickyBar();
-      return vote;
+      return savedVote;
     }
 
     function generateShareableStateUrl() {
@@ -1211,7 +1443,19 @@
 
     document.getElementById('tabVenuesBtn').addEventListener('click', () => switchTab('venues'));
     document.getElementById('tabResultsBtn').addEventListener('click', () => switchTab('results'));
-    document.getElementById('goToVoteFromResultsBtn').addEventListener('click', () => switchTab('venues'));
+    document.getElementById('goToVoteFromResultsBtn').addEventListener('click', () => {
+      cancelEditingMode();
+      switchTab('venues');
+    });
+
+    document.getElementById('editMyVoteBannerBtn').addEventListener('click', () => {
+      if (state.myVoteId) startEditingVote(state.myVoteId);
+    });
+
+    document.getElementById('cancelEditingBtn').addEventListener('click', () => {
+      cancelEditingMode();
+      showToast('Düzenleme iptal edildi.');
+    });
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
@@ -1237,9 +1481,10 @@
 
     document.getElementById('voteForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const wasEdit = Boolean(state.editingVoteId);
       const vote = recordCurrentVote();
       if (vote) {
-        showToast(`${vote.name}, oyun kaydedildi!`);
+        showToast(wasEdit ? `${vote.name}, tercihlerin güncellendi!` : `${vote.name}, oyun kaydedildi!`);
         switchTab('results');
       }
     });
@@ -1252,12 +1497,13 @@
         document.getElementById('voterNameInput').focus();
         return;
       }
-      const msg = buildVoteMessage(name, note, state.selectedIds);
+      const isUpdate = Boolean(state.editingVoteId) || state.votes.some((v) => v.name.toLowerCase() === name.toLowerCase());
+      const msg = buildVoteMessage(name, note, state.selectedIds, isUpdate);
       const vote = recordCurrentVote();
       if (vote) {
         const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showToast('Oyun kaydedildi, WhatsApp açılıyor...');
+        showToast(isUpdate ? 'Tercihlerin güncellendi, WhatsApp açılıyor...' : 'Oyun kaydedildi, WhatsApp açılıyor...');
         switchTab('results');
       }
     });
@@ -1265,7 +1511,8 @@
     document.getElementById('copyVoteMessageBtn').addEventListener('click', () => {
       const name = document.getElementById('voterNameInput').value.trim() || 'Ekip Üyesi';
       const note = document.getElementById('voterNoteInput').value.trim();
-      const msg = buildVoteMessage(name, note, state.selectedIds);
+      const isUpdate = Boolean(state.editingVoteId);
+      const msg = buildVoteMessage(name, note, state.selectedIds, isUpdate);
       copyToClipboard(msg, 'Oy mesajı panoya kopyalandı!');
     });
 
@@ -1360,9 +1607,12 @@
     });
     document.getElementById('confirmResetBtn').addEventListener('click', () => {
       state.votes = [];
+      state.myVoteId = null;
+      state.editingVoteId = null;
       saveState();
       resetModal.classList.add('hidden');
       resetModal.classList.remove('flex');
+      renderBanners();
       renderResults();
       renderVenues();
       showToast('Tüm oylar sıfırlandı.');
@@ -1378,6 +1628,7 @@
     });
 
     loadState();
+    renderBanners();
     renderFilters();
     renderVenues();
     renderResults();
