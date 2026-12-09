@@ -116,4 +116,1273 @@
       </div>
 
       <div id="emptySearchState" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
-        <i data-lucide="search-x" class="w-10 h-10 text
+        <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+        <p class="text-slate-700 font-semibold">Bu filtreye uyan mekan bulunamadı.</p>
+        <button id="resetFiltersBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+          Filtreleri Temizle
+        </button>
+      </div>
+
+      <div id="venuesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+    </section>
+
+    <section id="resultsSection" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Katılım Durumu</span>
+            <i data-lucide="users" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiTotalVoters" class="text-2xl font-extrabold text-slate-900">0</span>
+            <span class="text-sm text-slate-500">/ 8 ekip üyesi</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden">
+            <div id="kpiProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Önde Giden Mekan</span>
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="kpiLeaderName" class="mt-2 text-lg font-bold text-slate-900 truncate">Henüz oy yok</div>
+          <div id="kpiLeaderDetail" class="text-xs text-slate-500 mt-1">İlk oyu vermek için mekan seçin</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">WhatsApp & Paylaşım</span>
+            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button id="shareSummaryWhatsappBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Özeti Paylaş</span>
+            </button>
+            <button id="copyStateLinkBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span>Linki Kopyala</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Mekan Puan Dağılımı</h2>
+            <p class="text-xs text-slate-500">1. tercihler 2 puan, 2. tercihler 1 puan olarak hesaplanır.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="copySummaryTextBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Metni Kopyala</span>
+            </button>
+            <button id="openResetModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Sıfırla</span>
+            </button>
+          </div>
+        </div>
+        <div id="chartEmptyNotice" class="py-12 text-center text-slate-400 text-sm">
+          Henüz kaydedilmiş oy yok. Mekanlar sekmesinden seçim yapıp oy eklediğinizde grafik burada canlı güncellenir.
+        </div>
+        <div id="chartWrapper" class="relative h-72 hidden">
+          <canvas id="resultsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-slate-900">Ekip Oyları</h2>
+          <button id="goToVoteFromResultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Yeni Oy Ekle</span>
+          </button>
+        </div>
+        <div id="votersList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="stickyVoteBar" class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 text-white px-4 py-3.5 shadow-2xl hidden">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0 text-sm" id="selectedCountCircle">1</div>
+        <div class="min-w-0">
+          <div class="text-xs text-slate-400 font-medium">Seçtiğin Mekanlar (Maks. 2)</div>
+          <div id="selectedNamesPreview" class="text-sm font-semibold text-white truncate"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="clearSelectionBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+          Temizle
+        </button>
+        <button id="openVoteModalBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Oyunu Gönder & Paylaş</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="voteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Oyunu Kaydet & WhatsApp'ta Paylaş</h3>
+        <button id="closeVoteModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="modalSelectedSummary" class="space-y-2 mb-4"></div>
+
+      <form id="voteForm" class="space-y-4">
+        <div>
+          <label for="voterNameInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Adın Soyadın *</label>
+          <input
+            id="voterNameInput"
+            type="text"
+            required
+            placeholder="Örn. Mert Yılmaz"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+          />
+        </div>
+        <div>
+          <label for="voterNoteInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Not / Gün Tercihi (Opsiyonel)</label>
+          <input
+            id="voterNoteInput"
+            type="text"
+            placeholder="Örn. Perşembe 19:30 bana uyar, balık harika olur"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+          />
+        </div>
+
+        <div class="pt-2 space-y-2.5">
+          <button id="submitAndWhatsappBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Kaydet ve WhatsApp Grubuna Gönder</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Sadece Kaydet</span>
+            </button>
+            <button id="copyVoteMessageBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Mesajı Kopyala</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="addVenueModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Listeye Yeni Mekan Ekle</h3>
+        <button id="closeAddVenueModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="addVenueForm" class="space-y-3.5">
+        <div>
+          <label for="newVenueName" class="block text-xs font-semibold text-slate-700 mb-1">Mekan Adı *</label>
+          <input id="newVenueName" type="text" required placeholder="Örn. Develi Ataşehir" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newVenueDistrict" class="block text-xs font-semibold text-slate-700 mb-1">Bölge / Semt *</label>
+            <input id="newVenueDistrict" type="text" required placeholder="Örn. Pendik Sahil" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+          </div>
+          <div>
+            <label for="newVenueCategory" class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="newVenueCategory" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+              <option value="Balık & Meze">Balık & Meze</option>
+              <option value="Et & Kebap">Et & Kebap</option>
+              <option value="Balkan & Yöresel">Balkan & Yöresel</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newVenuePrice" class="block text-xs font-semibold text-slate-700 mb-1">Kişi Başı Bütçe</label>
+            <input id="newVenuePrice" type="text" placeholder="Örn. 1.000–1.500 TL" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+          </div>
+          <div>
+            <label for="newVenueAlcohol" class="block text-xs font-semibold text-slate-700 mb-1">Alkol Durumu</label>
+            <select id="newVenueAlcohol" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+              <option value="true">Alkollü</option>
+              <option value="false">Alkolsüz</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="newVenueMapUrl" class="block text-xs font-semibold text-slate-700 mb-1">Google Haritalar Linki</label>
+          <input id="newVenueMapUrl" type="url" placeholder="https://maps.google.com/..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+        </div>
+        <div>
+          <label for="newVenueHighlights" class="block text-xs font-semibold text-slate-700 mb-1">Öne Çıkan Özellik / Not</label>
+          <input id="newVenueHighlights" type="text" placeholder="Örn. Bahçesi geniş, otoparkı var" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition mt-2">
+          Mekanı Ankete Ekle
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-900">Tüm oyları sıfırlamak istiyor musun?</h3>
+      <p class="text-sm text-slate-600 mt-1.5">Bu işlem sayfadaki kayıtlı oyları temizler. Mekan listesi korunur.</p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Vazgeç</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 whitespace-nowrap"></div>
+
+  <script>
+    const DEFAULT_VENUES = [
+      {
+        id: 'dragos-balik',
+        name: 'Dragos Balık',
+        district: 'Kartal / Dragos',
+        category: 'Balık & Meze',
+        alcohol: true,
+        rating: '4.5',
+        reviewCount: '2.146',
+        price: '2.000+ TL',
+        hours: 'Her gün 12:00–00:00',
+        parking: 'Ücretsiz otopark & vale',
+        phone: '+90 549 596 08 07',
+        address: 'Orhantepe Mah., Orhangazi Cad., Mutlu Sk. No:61, Kartal/İstanbul',
+        highlights: 'Levrek marin, ızgara enginar kalbi, kalkan, Marmara ve Adalar manzarası',
+        note: 'Vesta ayarında şık sahil klasiği · Rezervasyon gerekli',
+        mapUrl: 'https://maps.google.com/maps?cid=2021953238232541430',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'zeytin-tuzla',
+        name: 'Zeytin Tuzla (Balık Restoranı)',
+        district: 'Tuzla Sahil',
+        category: 'Balık & Meze',
+        alcohol: true,
+        rating: '4.6',
+        reviewCount: '1.766',
+        price: '2.000+ TL',
+        hours: 'Her gün 10:00–00:00',
+        parking: 'Cadde & ücretli otopark',
+        phone: '+90 533 158 13 34',
+        address: 'Cami Mah., Cumhuriyet Cd. No:64, Tuzla/İstanbul',
+        highlights: 'Fava, lakerda, köpoğlu, kalamar tava, taze mevsim balıkları',
+        note: 'Tuzla hattının en yüksek puanlı balıkçılarından · Rezervasyon gerekli',
+        mapUrl: 'https://maps.google.com/maps?cid=7309981013013649376',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'tuzla-lagos',
+        name: 'Tuzla Lagos Balık',
+        district: 'Tuzla / Postane',
+        category: 'Balık & Meze',
+        alcohol: true,
+        rating: '4.5',
+        reviewCount: '1.236',
+        price: 'Orta–Üst',
+        hours: 'Pzt–Cmt 11:00–00:00 · Paz 12:00–00:00',
+        parking: 'Ücretsiz otopark & vale',
+        phone: '+90 216 447 01 23',
+        address: 'Postane Mah., Manastır Yolu No:11 D:5, Tuzla/İstanbul',
+        highlights: 'Levrek külbastı, zengin meze seçkisi, hem balık hem et seçenekleri, teras',
+        note: 'Balık yemeyenler için et seçeneği de var · Rezervasyon gerekli',
+        mapUrl: 'https://maps.google.com/maps?cid=2193423876161840600',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'dodomarin',
+        name: 'Dodomarin Restaurant',
+        district: 'Tuzla / Postane',
+        category: 'Balık & Meze',
+        alcohol: true,
+        rating: '4.1',
+        reviewCount: '2.098',
+        price: '2.000+ TL',
+        hours: 'Her gün 10:00–00:00',
+        parking: 'Geniş otopark & vale',
+        phone: '+90 532 679 70 07',
+        address: 'Postane Mah., Çınarlı Sk. No:54, Tuzla/İstanbul',
+        highlights: 'Denize sıfır konum, balık & et menüsü, ahtapot, levrek simit, özel yemek odası',
+        note: 'Özel yemek odası imkânı · Rezervasyon gerekli',
+        mapUrl: 'https://maps.google.com/maps?cid=6536740334827719762',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'koz-kanat',
+        name: 'Köz Kanat Restaurant',
+        district: 'Kartal / Dragos',
+        category: 'Et & Kebap',
+        alcohol: true,
+        rating: '4.2',
+        reviewCount: '5.144',
+        price: 'Orta–Üst',
+        hours: 'Pzt–Cmt 11:30–00:00 · Paz 10:00–00:00',
+        parking: 'Geniş ücretsiz otopark & vale',
+        phone: '+90 216 488 30 84',
+        address: 'Kordonboyu Mah., Turgut Özal Blv. No:55, Kartal/İstanbul',
+        highlights: 'Meşe odununda kanat, Adana kebap, pastırmalı humus, fındık lahmacun, katmer',
+        note: 'Vesta ile aynı sahil şeridinde · Alkollü ocakbaşı & geniş salon',
+        mapUrl: 'https://maps.google.com/maps?cid=7010825100855287607',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'lipa-restaurant',
+        name: 'Lipa Restaurant',
+        district: 'Pendik / Sapan Bağları',
+        category: 'Balkan & Yöresel',
+        alcohol: true,
+        rating: '4.6',
+        reviewCount: '3.805',
+        price: 'Orta–Üst',
+        hours: 'Perşembe kapalı · Diğer günler 12:00–00:00',
+        parking: 'Ücretsiz sokak parkı',
+        phone: '+90 216 354 21 81',
+        address: 'Sapan Bağları Mah., Mimar Sinan Cd. No:25, Pendik/İstanbul',
+        highlights: 'Boşnak mantısı, kuru et, Balkan köftesi, güveçte köfte, mezeler',
+        note: 'Dikkat: Perşembe günleri kapalı · Rezervasyon gerekli',
+        mapUrl: 'https://maps.google.com/maps?cid=5593181447646275518',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'tarihi-erzurum',
+        name: 'Tarihi Erzurum Kebapçısı',
+        district: 'Pendik / Esenyalı',
+        category: 'Et & Kebap',
+        alcohol: false,
+        rating: '4.6',
+        reviewCount: '2.403',
+        price: '800–1.600 TL',
+        hours: 'Her gün 09:00–22:00',
+        parking: 'Ücretsiz otopark',
+        phone: '+90 530 360 25 25',
+        address: 'Esenyalı Mah., Yanyol Cd. No:67, Pendik/İstanbul',
+        highlights: 'Cağ kebap, manda yoğurdu, ayran aşı, Diyarbakır burma kadayıf',
+        note: '22:00 kapanış · E-5 yanyol üzerinde Teknopark’a çok yakın',
+        mapUrl: 'https://maps.google.com/maps?cid=16410915642749367874',
+        isPreviousCandidate: false
+      },
+      {
+        id: 'musmuloglu-my-garden',
+        name: 'Muşmuloğlu My Garden',
+        district: 'Beykoz / Çavuşbaşı',
+        category: 'Et & Kebap',
+        alcohol: false,
+        rating: '4.5',
+        reviewCount: '479',
+        price: '600–1.400 TL',
+        hours: 'Her gün 10:00–21:30',
+        parking: 'Ücretsiz otopark',
+        phone: '+90 216 479 80 00',
+        address: 'Yavuz Selim Mah., Çavuşbaşı Cumhuriyet Cd. No:78/1, Beykoz/İstanbul',
+        highlights: 'Çıtır lahmacun, karışık ızgara, kuzu lokum, kuzu pirzola, arka bahçede semaver çay',
+        note: 'Önceki adaylardan · 21:30 kapanış saatine dikkat',
+        mapUrl: 'https://maps.google.com/maps?cid=6249698050636593787',
+        isPreviousCandidate: true
+      },
+      {
+        id: 'tavaci-recep-usta',
+        name: 'Tavacı Recep Usta Bostancı',
+        district: 'Maltepe / Altıntepe',
+        category: 'Et & Kebap',
+        alcohol: true,
+        rating: '4.4',
+        reviewCount: '7.788',
+        price: '2.000+ TL',
+        hours: 'Her gün 11:00–23:00',
+        parking: 'Otopark & vale',
+        phone: '+90 216 367 19 78',
+        address: 'Altıntepe Mah., Bağdat Cd. No:6, Maltepe/İstanbul',
+        highlights: 'Sac tava, 2 kişilik kaburga dolması, kebaplar, zengin ikramlar',
+        note: 'Önceki adaylardan · Akşam yemeği için rezervasyon önerilir',
+        mapUrl: 'https://maps.google.com/maps?cid=6156042668802210899',
+        isPreviousCandidate: true
+      }
+    ];
+
+    const FILTERS = [
+      { id: 'all', label: 'Tümü' },
+      { id: 'Balık & Meze', label: 'Balık & Meze' },
+      { id: 'Et & Kebap', label: 'Et & Kebap' },
+      { id: 'Balkan & Yöresel', label: 'Balkan & Yöresel' },
+      { id: 'alcohol', label: 'Alkollü' },
+      { id: 'no-alcohol', label: 'Alkolsüz' },
+      { id: 'previous', label: 'Önceki Adaylar' }
+    ];
+
+    const STORAGE_KEY = 'teknopark_ekip_yemegi_v1';
+
+    let state = {
+      activeTab: 'venues',
+      activeFilter: 'all',
+      searchQuery: '',
+      selectedIds: [],
+      customVenues: [],
+      votes: []
+    };
+
+    let resultsChartInstance = null;
+    let toastTimeout = null;
+
+    function getAllVenues() {
+      return [...DEFAULT_VENUES, ...state.customVenues];
+    }
+
+    function getVenueById(id) {
+      return getAllVenues().find((v) => v.id === id);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.remove('toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('toast-enter');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Kopyalama desteklenmiyor.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            customVenues: state.customVenues,
+            votes: state.votes
+          })
+        );
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#data=')) {
+          const encoded = window.location.hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const parsed = JSON.parse(jsonStr);
+          if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
+          if (Array.isArray(parsed.customVenues)) state.customVenues = parsed.customVenues;
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
+          if (Array.isArray(parsed.customVenues)) state.customVenues = parsed.customVenues;
+        }
+      } catch (e) {}
+    }
+
+    function computeScores() {
+      const scoreMap = {};
+      const firstChoiceMap = {};
+      const secondChoiceMap = {};
+
+      getAllVenues().forEach((v) => {
+        scoreMap[v.id] = 0;
+        firstChoiceMap[v.id] = 0;
+        secondChoiceMap[v.id] = 0;
+      });
+
+      state.votes.forEach((vote) => {
+        if (vote.choices[0] && scoreMap[vote.choices[0]] !== undefined) {
+          scoreMap[vote.choices[0]] += 2;
+          firstChoiceMap[vote.choices[0]] += 1;
+        }
+        if (vote.choices[1] && scoreMap[vote.choices[1]] !== undefined) {
+          scoreMap[vote.choices[1]] += 1;
+          secondChoiceMap[vote.choices[1]] += 1;
+        }
+      });
+
+      return getAllVenues()
+        .map((v) => ({
+          venue: v,
+          points: scoreMap[v.id] || 0,
+          firstCount: firstChoiceMap[v.id] || 0,
+          secondCount: secondChoiceMap[v.id] || 0
+        }))
+        .sort((a, b) => b.points - a.points || b.firstCount - a.firstCount);
+    }
+
+    function getFilteredVenues() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return getAllVenues().filter((v) => {
+        if (state.activeFilter === 'alcohol' && !v.alcohol) return false;
+        if (state.activeFilter === 'no-alcohol' && v.alcohol) return false;
+        if (state.activeFilter === 'previous' && !v.isPreviousCandidate) return false;
+        if (
+          ['Balık & Meze', 'Et & Kebap', 'Balkan & Yöresel'].includes(state.activeFilter) &&
+          v.category !== state.activeFilter
+        ) {
+          return false;
+        }
+        if (q) {
+          const haystack = `${v.name} ${v.district} ${v.category} ${v.highlights} ${v.address} ${v.note}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleVenueSelection(id) {
+      const idx = state.selectedIds.indexOf(id);
+      if (idx !== -1) {
+        state.selectedIds.splice(idx, 1);
+      } else {
+        if (state.selectedIds.length >= 2) {
+          showToast('En fazla 2 mekan seçebilirsin. Önce bir seçimi kaldır.');
+          return;
+        }
+        state.selectedIds.push(id);
+      }
+      renderVenues();
+      renderStickyBar();
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('filterChips');
+      container.innerHTML = FILTERS.map((f) => {
+        const isActive = state.activeFilter === f.id;
+        return `
+          <button
+            type="button"
+            data-filter="${f.id}"
+            class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+            }"
+          >
+            ${escapeHtml(f.label)}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.filter-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.dataset.filter;
+          renderFilters();
+          renderVenues();
+        });
+      });
+    }
+
+    function renderVenues() {
+      const grid = document.getElementById('venuesGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      const venues = getFilteredVenues();
+      const scores = computeScores();
+      const pointsById = {};
+      scores.forEach((s) => {
+        pointsById[s.venue.id] = s.points;
+      });
+
+      document.getElementById('venueCountBadge').textContent = String(getAllVenues().length);
+
+      if (venues.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = venues
+        .map((v) => {
+          const selIdx = state.selectedIds.indexOf(v.id);
+          const isPrimary = selIdx === 0;
+          const isSecondary = selIdx === 1;
+          const cardStateClass = isPrimary
+            ? 'selected-primary'
+            : isSecondary
+            ? 'selected-secondary'
+            : 'border-slate-200/90';
+
+          const points = pointsById[v.id] || 0;
+          const phoneHref = v.phone ? `tel:${v.phone.replace(/[^+\d]/g, '')}` : '';
+
+          return `
+            <article class="venue-card bg-white rounded-2xl border ${cardStateClass} p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-slate-500"></i>
+                      ${escapeHtml(v.district)}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      v.alcohol
+                        ? 'bg-purple-50 text-purple-700 border border-purple-200/60'
+                        : 'bg-teal-50 text-teal-700 border border-teal-200/60'
+                    }">
+                      ${v.alcohol ? 'Alkollü' : 'Alkolsüz'}
+                    </span>
+                    ${
+                      v.isPreviousCandidate
+                        ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">Önceki Aday</span>'
+                        : ''
+                    }
+                  </div>
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold shrink-0">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                    <span>${escapeHtml(v.rating || '—')}</span>
+                    ${v.reviewCount ? `<span class="text-amber-700/70 font-normal">(${escapeHtml(v.reviewCount)})</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(v.name)}</h3>
+                    <div class="text-xs font-medium text-slate-500 mt-0.5">${escapeHtml(v.category)} · ${escapeHtml(v.price)}</div>
+                  </div>
+                  ${
+                    points > 0
+                      ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">${points} puan</span>`
+                      : ''
+                  }
+                </div>
+
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                  ${escapeHtml(v.highlights)}
+                </p>
+
+                <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0"></i>
+                    <span>${escapeHtml(v.hours)}</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="car" class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0"></i>
+                    <span>${escapeHtml(v.parking)}</span>
+                  </div>
+                  ${
+                    v.note
+                      ? `<div class="flex items-start gap-2">
+                          <i data-lucide="info" class="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0"></i>
+                          <span class="text-slate-700 font-medium">${escapeHtml(v.note)}</span>
+                        </div>`
+                      : ''
+                  }
+                  <div class="flex items-start gap-2">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0"></i>
+                    <span class="text-slate-500">${escapeHtml(v.address)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                ${
+                  v.mapUrl
+                    ? `<a
+                        href="${escapeHtml(v.mapUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition"
+                      >
+                        <i data-lucide="map" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Haritada Aç</span>
+                      </a>`
+                    : ''
+                }
+                ${
+                  phoneHref
+                    ? `<a
+                        href="${escapeHtml(phoneHref)}"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition"
+                      >
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        <span>Ara</span>
+                      </a>`
+                    : ''
+                }
+                <button
+                  type="button"
+                  data-select-id="${escapeHtml(v.id)}"
+                  class="select-venue-btn flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                    isPrimary
+                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                      : isSecondary
+                      ? 'bg-sky-600 hover:bg-sky-500 text-white'
+                      : 'bg-slate-900 hover:bg-slate-800 text-white'
+                  }"
+                >
+                  <i data-lucide="${isPrimary || isSecondary ? 'check' : 'vote'}" class="w-3.5 h-3.5"></i>
+                  <span>${isPrimary ? '1. Tercih (2 Puan)' : isSecondary ? '2. Tercih (1 Puan)' : 'Oy Ver / Seç'}</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.select-venue-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleVenueSelection(btn.dataset.selectId);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderStickyBar() {
+      const bar = document.getElementById('stickyVoteBar');
+      if (state.selectedIds.length === 0 || state.activeTab !== 'venues') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('selectedCountCircle').textContent = String(state.selectedIds.length);
+      const names = state.selectedIds
+        .map((id, idx) => {
+          const v = getVenueById(id);
+          return v ? `${idx + 1}. ${v.name}` : '';
+        })
+        .filter(Boolean)
+        .join('  •  ');
+      document.getElementById('selectedNamesPreview').textContent = names;
+    }
+
+    function renderResults() {
+      const scores = computeScores();
+      const totalVoters = state.votes.length;
+      document.getElementById('voteCountBadge').textContent = `${totalVoters}/8`;
+      document.getElementById('kpiTotalVoters').textContent = String(totalVoters);
+
+      const pct = Math.min(100, Math.round((totalVoters / 8) * 100));
+      document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+
+      const leader = scores[0];
+      if (leader && leader.points > 0) {
+        document.getElementById('kpiLeaderName').textContent = leader.venue.name;
+        document.getElementById('kpiLeaderDetail').textContent = `${leader.points} puan (${leader.firstCount} birincilik, ${leader.secondCount} ikincilik)`;
+      } else {
+        document.getElementById('kpiLeaderName').textContent = 'Henüz oy yok';
+        document.getElementById('kpiLeaderDetail').textContent = 'İlk oyu vermek için mekan seçin';
+      }
+
+      const chartEmpty = document.getElementById('chartEmptyNotice');
+      const chartWrapper = document.getElementById('chartWrapper');
+      const activeScores = scores.filter((s) => s.points > 0);
+
+      if (activeScores.length === 0) {
+        chartEmpty.classList.remove('hidden');
+        chartWrapper.classList.add('hidden');
+        if (resultsChartInstance) {
+          resultsChartInstance.destroy();
+          resultsChartInstance = null;
+        }
+      } else {
+        chartEmpty.classList.add('hidden');
+        chartWrapper.classList.remove('hidden');
+
+        const labels = activeScores.map((s) => s.venue.name);
+        const dataPoints = activeScores.map((s) => s.points);
+        const bgColors = activeScores.map((_, idx) => (idx === 0 ? '#f59e0b' : '#334155'));
+
+        if (resultsChartInstance) {
+          resultsChartInstance.destroy();
+        }
+
+        const ctx = document.getElementById('resultsChart').getContext('2d');
+        resultsChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Toplam Puan',
+                data: dataPoints,
+                backgroundColor: bgColors,
+                borderRadius: 8,
+                barThickness: 26
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => {
+                    const item = activeScores[context.dataIndex];
+                    return ` ${item.points} puan (1. tercih: ${item.firstCount}, 2. tercih: ${item.secondCount})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: '#64748b' },
+                grid: { color: '#f1f5f9' }
+              },
+              y: {
+                ticks: { color: '#0f172a', font: { weight: '600', size: 12 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      const votersList = document.getElementById('votersList');
+      if (state.votes.length === 0) {
+        votersList.innerHTML = `
+          <div class="py-8 text-center text-sm text-slate-400">
+            Henüz oy eklenmedi. Ekip arkadaşlarından WhatsApp'tan gelen oyları da "Yeni Oy Ekle" ile buraya işleyebilirsin.
+          </div>
+        `;
+      } else {
+        votersList.innerHTML = state.votes
+          .map((vote) => {
+            const c1 = getVenueById(vote.choices[0]);
+            const c2 = vote.choices[1] ? getVenueById(vote.choices[1]) : null;
+            return `
+              <div class="py-3.5 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900 text-sm">${escapeHtml(vote.name)}</span>
+                    <span class="text-xs text-slate-400">${escapeHtml(vote.time)}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    ${
+                      c1
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">1. ${escapeHtml(c1.name)}</span>`
+                        : ''
+                    }
+                    ${
+                      c2
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-900 border border-sky-200 text-xs font-semibold">2. ${escapeHtml(c2.name)}</span>`
+                        : ''
+                    }
+                  </div>
+                  ${
+                    vote.note
+                      ? `<p class="text-xs text-slate-500 mt-1.5 italic">"${escapeHtml(vote.note)}"</p>`
+                      : ''
+                  }
+                </div>
+                <button
+                  type="button"
+                  data-delete-vote="${escapeHtml(vote.id)}"
+                  class="delete-vote-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+                  title="Oyu Sil"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        votersList.querySelectorAll('.delete-vote-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteVote;
+            state.votes = state.votes.filter((v) => v.id !== id);
+            saveState();
+            renderResults();
+            renderVenues();
+            showToast('Oy silindi.');
+          });
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const venuesSection = document.getElementById('venuesSection');
+      const resultsSection = document.getElementById('resultsSection');
+      const tabVenuesBtn = document.getElementById('tabVenuesBtn');
+      const tabResultsBtn = document.getElementById('tabResultsBtn');
+
+      if (tab === 'venues') {
+        venuesSection.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+        tabVenuesBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition';
+        tabResultsBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      } else {
+        venuesSection.classList.add('hidden');
+        resultsSection.classList.remove('hidden');
+        tabResultsBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 transition';
+        tabVenuesBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white transition';
+        renderResults();
+      }
+      renderStickyBar();
+    }
+
+    function openVoteModal() {
+      if (state.selectedIds.length === 0) {
+        showToast('Önce en az 1 mekan seçmelisin.');
+        return;
+      }
+      const summary = document.getElementById('modalSelectedSummary');
+      summary.innerHTML = state.selectedIds
+        .map((id, idx) => {
+          const v = getVenueById(id);
+          if (!v) return '';
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${
+              idx === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-sky-50 border border-sky-200'
+            }">
+              <div class="min-w-0">
+                <span class="text-xs font-bold ${idx === 0 ? 'text-amber-800' : 'text-sky-800'}">
+                  ${idx === 0 ? '1. Tercih (2 Puan)' : '2. Tercih (1 Puan)'}
+                </span>
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(v.name)}</div>
+              </div>
+              <span class="text-xs text-slate-500 shrink-0 ml-2">${escapeHtml(v.district)}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const modal = document.getElementById('voteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('voterNameInput').focus();
+      lucide.createIcons();
+    }
+
+    function closeVoteModal() {
+      const modal = document.getElementById('voteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buildVoteMessage(name, note, choices) {
+      const c1 = getVenueById(choices[0]);
+      const c2 = choices[1] ? getVenueById(choices[1]) : null;
+      let lines = [
+        `🍽️ *Ekip Akşam Yemeği Oyum*`,
+        `👤 *İsim:* ${name}`,
+        `🥇 *1. Tercih:* ${c1 ? c1.name : ''} (${c1 ? c1.district : ''})`
+      ];
+      if (c1 && c1.mapUrl) {
+        lines.push(`📍 Konum: ${c1.mapUrl}`);
+      }
+      if (c2) {
+        lines.push(`🥈 *2. Tercih:* ${c2.name} (${c2.district})`);
+      }
+      if (note) {
+        lines.push(`📝 *Not:* ${note}`);
+      }
+      return lines.join('\n');
+    }
+
+    function buildGroupSummaryMessage() {
+      const scores = computeScores().filter((s) => s.points > 0);
+      if (scores.length === 0) {
+        let lines = [
+          `🍽️ *Teknopark İstanbul Ekip Yemeği Mekan Seçenekleri*`,
+          `8 kişilik akşam yemeği için aday mekanlar:\n`
+        ];
+        getAllVenues().forEach((v, idx) => {
+          lines.push(`${idx + 1}. *${v.name}* (${v.district} · ${v.alcohol ? 'Alkollü' : 'Alkolsüz'})`);
+          if (v.mapUrl) lines.push(`   📍 ${v.mapUrl}`);
+        });
+        lines.push(`\nTercihinizi (1. ve 2. sıra) gruptan yazabilirsiniz!`);
+        return lines.join('\n');
+      }
+
+      let lines = [
+        `📊 *Ekip Yemeği Anket Sonuçları (${state.votes.length}/8 kişi)*`,
+        ``
+      ];
+      scores.forEach((s, idx) => {
+        const medal = idx === 0 ? '🏆' : `${idx + 1}.`;
+        lines.push(`${medal} *${s.venue.name}* — *${s.points} puan* (1. tercih: ${s.firstCount}, 2. tercih: ${s.secondCount})`);
+      });
+      if (scores[0] && scores[0].venue.mapUrl) {
+        lines.push(`\n📍 Önde giden mekan konumu: ${scores[0].venue.mapUrl}`);
+      }
+      return lines.join('\n');
+    }
+
+    function recordCurrentVote() {
+      const nameInput = document.getElementById('voterNameInput');
+      const noteInput = document.getElementById('voterNoteInput');
+      const name = nameInput.value.trim();
+      const note = noteInput.value.trim();
+
+      if (!name) {
+        showToast('Lütfen adını yaz.');
+        nameInput.focus();
+        return null;
+      }
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const vote = {
+        id: `vote-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        note,
+        choices: [...state.selectedIds],
+        time: timeStr
+      };
+
+      state.votes.unshift(vote);
+      saveState();
+
+      state.selectedIds = [];
+      nameInput.value = '';
+      noteInput.value = '';
+      closeVoteModal();
+      renderVenues();
+      renderResults();
+      renderStickyBar();
+      return vote;
+    }
+
+    function generateShareableStateUrl() {
+      try {
+        const payload = JSON.stringify({
+          votes: state.votes,
+          customVenues: state.customVenues
+        });
+        const encoded = btoa(unescape(encodeURIComponent(payload)));
+        const base = window.location.href.split('#')[0];
+        return `${base}#data=${encoded}`;
+      } catch (e) {
+        return window.location.href;
+      }
+    }
+
+    document.getElementById('tabVenuesBtn').addEventListener('click', () => switchTab('venues'));
+    document.getElementById('tabResultsBtn').addEventListener('click', () => switchTab('results'));
+    document.getElementById('goToVoteFromResultsBtn').addEventListener('click', () => switchTab('venues'));
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderVenues();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      state.activeFilter = 'all';
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderFilters();
+      renderVenues();
+    });
+
+    document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+      state.selectedIds = [];
+      renderVenues();
+      renderStickyBar();
+    });
+
+    document.getElementById('openVoteModalBtn').addEventListener('click', openVoteModal);
+    document.getElementById('closeVoteModalBtn').addEventListener('click', closeVoteModal);
+
+    document.getElementById('voteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const vote = recordCurrentVote();
+      if (vote) {
+        showToast(`${vote.name}, oyun kaydedildi!`);
+        switchTab('results');
+      }
+    });
+
+    document.getElementById('submitAndWhatsappBtn').addEventListener('click', () => {
+      const name = document.getElementById('voterNameInput').value.trim();
+      const note = document.getElementById('voterNoteInput').value.trim();
+      if (!name) {
+        showToast('Önce adını yazmalısın.');
+        document.getElementById('voterNameInput').focus();
+        return;
+      }
+      const msg = buildVoteMessage(name, note, state.selectedIds);
+      const vote = recordCurrentVote();
+      if (vote) {
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        showToast('Oyun kaydedildi, WhatsApp açılıyor...');
+        switchTab('results');
+      }
+    });
+
+    document.getElementById('copyVoteMessageBtn').addEventListener('click', () => {
+      const name = document.getElementById('voterNameInput').value.trim() || 'Ekip Üyesi';
+      const note = document.getElementById('voterNoteInput').value.trim();
+      const msg = buildVoteMessage(name, note, state.selectedIds);
+      copyToClipboard(msg, 'Oy mesajı panoya kopyalandı!');
+    });
+
+    document.getElementById('sharePollLinkHeaderBtn').addEventListener('click', () => {
+      const msg = buildGroupSummaryMessage();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('WhatsApp paylaşım ekranı açılıyor...');
+    });
+
+    document.getElementById('shareSummaryWhatsappBtn').addEventListener('click', () => {
+      const msg = buildGroupSummaryMessage();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('copySummaryTextBtn').addEventListener('click', () => {
+      copyToClipboard(buildGroupSummaryMessage(), 'Anket özeti panoya kopyalandı!');
+    });
+
+    document.getElementById('copyStateLinkBtn').addEventListener('click', () => {
+      const url = generateShareableStateUrl();
+      copyToClipboard(url, 'Güncel sonuç linki kopyalandı!');
+    });
+
+    const addVenueModal = document.getElementById('addVenueModal');
+    document.getElementById('openAddVenueBtn').addEventListener('click', () => {
+      addVenueModal.classList.remove('hidden');
+      addVenueModal.classList.add('flex');
+      document.getElementById('newVenueName').focus();
+      lucide.createIcons();
+    });
+    document.getElementById('closeAddVenueModalBtn').addEventListener('click', () => {
+      addVenueModal.classList.add('hidden');
+      addVenueModal.classList.remove('flex');
+    });
+
+    document.getElementById('addVenueForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newVenueName').value.trim();
+      const district = document.getElementById('newVenueDistrict').value.trim();
+      const category = document.getElementById('newVenueCategory').value;
+      const price = document.getElementById('newVenuePrice').value.trim() || 'Belirtilmedi';
+      const alcohol = document.getElementById('newVenueAlcohol').value === 'true';
+      const mapUrl = document.getElementById('newVenueMapUrl').value.trim();
+      const highlights = document.getElementById('newVenueHighlights').value.trim() || 'Ekip önerisi';
+
+      if (!name || !district) return;
+
+      state.customVenues.push({
+        id: `custom-${Date.now()}`,
+        name,
+        district,
+        category,
+        alcohol,
+        rating: 'Yeni',
+        reviewCount: '',
+        price,
+        hours: 'Saat bilgisi mekanla teyit edilebilir',
+        parking: 'Otopark bilgisi eklenmedi',
+        phone: '',
+        address: district,
+        highlights,
+        note: 'Ekip tarafından eklendi',
+        mapUrl,
+        isPreviousCandidate: false
+      });
+
+      saveState();
+      e.target.reset();
+      addVenueModal.classList.add('hidden');
+      addVenueModal.classList.remove('flex');
+      state.activeFilter = 'all';
+      renderFilters();
+      renderVenues();
+      renderResults();
+      showToast(`${name} listeye eklendi!`);
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('openResetModalBtn').addEventListener('click', () => {
+      if (state.votes.length === 0) {
+        showToast('Sıfırlanacak oy bulunmuyor.');
+        return;
+      }
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.votes = [];
+      saveState();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderResults();
+      renderVenues();
+      showToast('Tüm oylar sıfırlandı.');
+    });
+
+    [document.getElementById('voteModal'), addVenueModal, resetModal].forEach((modalEl) => {
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) {
+          modalEl.classList.add('hidden');
+          modalEl.classList.remove('flex');
+        }
+      });
+    });
+
+    loadState();
+    renderFilters();
+    renderVenues();
+    renderResults();
+    renderStickyBar();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
